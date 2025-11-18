@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wisdom+ - Votre Assistant Personnel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --sidebar-bg: #f8fafc;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .auth-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      margin: 2rem auto;
+      padding: 2rem;
+    }
+    
+    .main-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      height: 90vh;
+      display: flex;
+      overflow: hidden;
+    }
+    
+    .sidebar {
+      width: 300px;
+      background: var(--sidebar-bg);
+      border-radius: 20px 0 0 20px;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 0 20px 0 0;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: #ffffff;
+    }
+    
+    .message {
+      max-width: 85%;
+      padding: 1rem 1.5rem;
+      border-radius: 18px;
+      animation: fadeIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .user-message {
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+    }
+    
+    .assistant-message {
+      background: #f1f5f9;
+      color: var(--dark);
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .wisdom-message {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: white;
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .message-actions {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: none;
+      gap: 5px;
+    }
+    
+    .message:hover .message-actions {
+      display: flex;
+    }
+    
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: #f1f5f9;
+      border-radius: 18px;
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #64748b;
+      border-radius: 50%;
+      margin: 0 2px;
+      animation: typing 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+    
+    .chat-input {
+      padding: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      background: white;
+    }
+    
+    .input-group {
+      background: #f8fafc;
+      border-radius: 50px;
+      padding: 0.5rem 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .form-control {
+      border: none;
+      background: transparent;
+      padding: 0.8rem 0;
+      font-size: 1.1rem;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    
+    .btn-send {
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-send:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+    }
+    
+    .search-result {
+      background: #e0f2fe;
+      border-left: 4px solid var(--accent);
+      padding: 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.5rem 0;
+    }
+    
+    .search-indicator {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: #dbeafe;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      margin: 0 auto 1rem;
+    }
+    
+    .section {
+      display: none;
+    }
+    
+    .active {
+      display: block !important;
+    }
+    
+    .conversation-item {
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+    }
+    
+    .conversation-item:hover {
+      background: #e2e8f0;
+    }
+    
+    .conversation-item.active {
+      background: #dbeafe;
+      border-color: #3b82f6;
+    }
+    
+    .conversation-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .conversation-preview {
+      font-size: 0.8rem;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .file-upload-area {
+      border: 2px dashed #cbd5e1;
+      border-radius: 15px;
+      padding: 2rem;
+      text-align: center;
+      margin: 1rem 0;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .file-upload-area:hover {
+      border-color: var(--primary);
+      background: #f1f5f9;
+    }
+    
+    .file-preview {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      min-width: 300px;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .code-block {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      position: relative;
+    }
+    
+    .copy-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .settings-panel {
+      background: #f8fafc;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+    
+    .memory-indicator {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .model-tag {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.7rem;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Section -->
+  <div id="auth-section" class="section active">
+    <div class="container py-5">
+      <div class="auth-container">
+        <div class="text-center mb-4">
+          <h1 class="display-5 fw-bold mb-2">✨ Wisdom+</h1>
+          <p class="text-muted">Votre assistant IA avec mémoire</p>
+        </div>
+        
+        <div class="text-center mb-4">
+          <div class="user-avatar">
+            <i class="bi bi-stars"></i>
+          </div>
+        </div>
+        
+        <form id="login-form">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control form-control-lg" id="login-email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" class="form-control form-control-lg" id="login-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 btn-lg">Se connecter</button>
+        </form>
+        
+        <div class="text-center mt-3">
+          <p>Pas de compte ? <a href="#" onclick="showRegister()">S'inscrire</a></p>
+        </div>
+        
+        <div class="mt-4">
+          <button class="btn btn-outline-secondary w-100" onclick="showAdminLogin()">
+            <i class="bi bi-shield-lock me-2"></i>Accès administrateur
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Section -->
+  <div id="register-section" class="section">
+    <div class="container py-5">
+      <div class="auth-container">
+        <div class="text-center mb-4">
+          <h2 class="fw-bold">📝 Inscription</h2>
+          <p class="text-muted">Créez votre compte Wisdom+</p>
+        </div>
+        
+        <form id="register-form">
+          <div class="mb-3">
+            <label class="form-label">Nom complet</label>
+            <input type="text" class="form-control form-control-lg" id="register-name" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control form-control-lg" id="register-email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            <input type="password" class="form-control form-control-lg" id="register-password" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Confirmer le mot de passe</label>
+            <input type="password" class="form-control form-control-lg" id="register-confirm" required>
+          </div>
+          <button type="submit" class="btn btn-success w-100 btn-lg">S'inscrire</button>
+        </form>
+        
+        <div class="text-center mt-3">
+          <p>Déjà inscrit ? <a href="#" onclick="showLogin()">Se connecter</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Section -->
+  <div id="admin-section" class="section">
+    <div class="container py-5">
+      <div class="auth-container">
+        <div class="text-center mb-4">
+          <h2 class="fw-bold">🛡️ Administration</h2>
+          <p class="text-muted">Accès réservé</p>
+        </div>
+        
+        <form id="admin-form">
+          <div class="mb-3">
+            <label class="form-label">Code administrateur</label>
+            <input type="password" class="form-control form-control-lg" id="admin-code" placeholder="Wisdom!17@" required>
+          </div>
+          <button type="submit" class="btn btn-danger w-100 btn-lg">Accéder</button>
+        </form>
+        
+        <div class="text-center mt-3">
+          <a href="#" onclick="showLogin()">Retour à la connexion</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Chat Section -->
+  <div id="main-section" class="section">
+    <div class="container-fluid py-3" style="height: 100vh;">
+      <div class="main-container">
+        <!-- Sidebar (Historique à gauche) -->
+        <div class="sidebar">
+          <div class="p-3 border-bottom">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <h5 class="mb-0">Conversations</h5>
+              <button class="btn btn-sm btn-primary" onclick="newConversation()" title="Nouvelle conversation">
+                <i class="bi bi-plus"></i>
+              </button>
+            </div>
+            
+            <div class="input-group mb-3">
+              <input type="text" class="form-control form-control-sm" placeholder="Rechercher..." id="search-conversations">
+              <button class="btn btn-outline-secondary btn-sm" type="button">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+          
+          <div class="flex-grow-1 overflow-auto p-2" id="conversations-list">
+            <!-- Conversations will be loaded here -->
+          </div>
+          
+          <div class="p-3 border-top">
+            <div class="d-flex align-items-center mb-3">
+              <div class="user-avatar me-2" style="width: 40px; height: 40px; font-size: 1rem;">
+                <i class="bi bi-person"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-bold small" id="sidebar-user-name">Utilisateur</div>
+                <div class="text-muted small" id="sidebar-user-email">user@example.com</div>
+              </div>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                  <i class="bi bi-three-dots"></i>
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#" onclick="showProfile()"><i class="bi bi-person-gear me-2"></i>Profil</a></li>
+                  <li><a class="dropdown-item" href="#" onclick="showSettings()"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                </ul>
+              </div>
+            </div>
+            
+            <div id="admin-panel-sidebar" class="d-none">
+              <button class="btn btn-danger btn-sm w-100" onclick="showAdminPanel()">
+                <i class="bi bi-shield-lock me-1"></i>Admin Panel
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Chat Area -->
+        <div class="chat-area">
+          <div class="chat-header">
+            <div class="d-flex align-items-center justify-content-between">
+              <div class="d-flex align-items-center">
+                <i class="bi bi-stars display-6 me-3"></i>
+                <div>
+                  <h3 class="mb-0">Wisdom+</h3>
+                  <small id="current-model">Connecté • Qwen3-Coder</small>
+                </div>
+                <div class="memory-indicator ms-3">
+                  <i class="bi bi-cpu"></i>
+                  <span id="memory-status">Mémoire active</span>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-light" onclick="exportConversation()" title="Exporter">
+                  <i class="bi bi-download"></i>
+                </button>
+                <button class="btn btn-sm btn-light" onclick="clearCurrentConversation()" title="Effacer">
+                  <i class="bi bi-trash"></i>
+                </button>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="copyConversation()"><i class="bi bi-clipboard me-2"></i>Copier la conversation</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="pasteConversation()"><i class="bi bi-clipboard-plus me-2"></i>Coller une conversation</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="toggleAutoRead()"><i class="bi bi-volume-up me-2"></i>Lecture automatique</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Model Selector -->
+          <div class="model-selector mx-3 mt-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-cpu me-2"></i>
+              <label class="form-label mb-0 me-2">Modèle IA:</label>
+              <select class="form-select form-select-sm" id="model-selector">
+                <option value="qwen3-coder:480b-cloud">Qwen3-Coder (480B)</option>
+                <option value="kimi-k2-thinking:cloud">Kimi-K2-Thinking</option>
+                <option value="deepseek-v3.1:671bcloud">DeepSeek-V3.1 (671B)</option>
+                <option value="glm-4.6:cloud">GLM-4.6</option>
+                <option value="minimax-m2:cloud">Minimax-M2</option>
+                <option value="gpt-oss:120b-cloud">GPT-OSS (120B)</option>
+                <option value="gpt-oss:20-cloud">GPT-OSS (20B)</option>
+                <option value="qwen3-vl:225b-cloud">Qwen3-VL (225B)</option>
+                <option value="gemma3:1b">Gemma3 (1B)</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- File Upload Area -->
+          <div class="mx-3">
+            <div class="file-upload-area" id="file-upload-area" onclick="document.getElementById('file-input').click()">
+              <i class="bi bi-cloud-arrow-up display-6 mb-2"></i>
+              <p class="mb-1">Glissez-déposez des fichiers ici</p>
+              <small class="text-muted">ou cliquez pour sélectionner</small>
+              <input type="file" id="file-input" class="d-none" multiple onchange="handleFileUpload(event)">
+            </div>
+            
+            <div id="file-previews">
+              <!-- File previews will be shown here -->
+            </div>
+          </div>
+          
+          <div class="chat-messages" id="chat-messages">
+            <div class="message wisdom-message">
+              <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-stars me-2"></i>
+                <strong>Wisdom+</strong>
+              </div>
+              <p class="mb-0">Bonjour ! Je suis Wisdom+, votre assistant personnel intelligent avec mémoire persistante. Je me souviens de nos conversations précédentes et peux vous aider avec des recherches web, de la programmation, de l'analyse et bien plus. Comment puis-je vous aider aujourd'hui ?</p>
+            </div>
+          </div>
+          
+          <div class="chat-input">
+            <div class="input-group">
+              <input type="text" class="form-control" id="user-input" placeholder="Posez votre question ou demandez une recherche..." autocomplete="off">
+              <button class="btn btn-send text-white" id="send-button">
+                <i class="bi bi-send"></i>
+              </button>
+            </div>
+            <div class="mt-2 text-center">
+              <small class="text-muted">
+                <i class="bi bi-lightning me-1"></i> Conseil : Dites "Recherche [mot-clé]" pour une recherche web • Ctrl+Space pour vocal
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Section -->
+  <div id="profile-section" class="section">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="auth-container">
+            <div class="text-center mb-4">
+              <h2 class="fw-bold">👤 Profil utilisateur</h2>
+              <p class="text-muted">Personnalisez votre expérience</p>
+            </div>
+            
+            <div class="text-center mb-4">
+              <div class="user-avatar mb-3">
+                <i class="bi bi-person"></i>
+              </div>
+              <button class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-camera me-1"></i>Changer l'avatar
+              </button>
+            </div>
+            
+            <form id="profile-form">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nom complet</label>
+                  <input type="text" class="form-control" id="profile-name">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" id="profile-email" readonly>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Bio</label>
+                <textarea class="form-control" rows="3" id="profile-bio" placeholder="Parlez-nous de vous..."></textarea>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Thème préféré</label>
+                  <select class="form-select" id="profile-theme">
+                    <option value="default">Défaut</option>
+                    <option value="dark">Sombre</option>
+                    <option value="light">Clair</option>
+                    <option value="purple">Violet</option>
+                  </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Langue</label>
+                  <select class="form-select" id="profile-language">
+                    <option value="fr">Français</option>
+                    <option value="en">Anglais</option>
+                    <option value="es">Espagnol</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Modèle IA par défaut</label>
+                <select class="form-select" id="profile-model">
+                  <option value="qwen3-coder:480b-cloud">Qwen3-Coder (480B)</option>
+                  <option value="kimi-k2-thinking:cloud">Kimi-K2-Thinking</option>
+                  <option value="deepseek-v3.1:671bcloud">DeepSeek-V3.1 (671B)</option>
+                  <option value="glm-4.6:cloud">GLM-4.6</option>
+                  <option value="minimax-m2:cloud">Minimax-M2</option>
+                  <option value="gpt-oss:120b-cloud">GPT-OSS (120B)</option>
+                  <option value="gpt-oss:20-cloud">GPT-OSS (20B)</option>
+                  <option value="qwen3-vl:225b-cloud">Qwen3-VL (225B)</option>
+                  <option value="gemma3:1b">Gemma3 (1B)</option>
+                </select>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Voix par défaut</label>
+                <select class="form-select" id="profile-voice">
+                  <option value="female1">Féminine 1</option>
+                  <option value="female2">Féminine 2</option>
+                  <option value="male1">Masculine 1</option>
+                  <option value="male2">Masculine 2</option>
+                </select>
+              </div>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="auto-read-toggle">
+                <label class="form-check-label" for="auto-read-toggle">
+                  Lecture automatique des réponses
+                </label>
+              </div>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="memory-toggle" checked>
+                <label class="form-check-label" for="memory-toggle">
+                  Activer la mémoire IA (conversations persistantes)
+                </label>
+              </div>
+              
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Sauvegarder les modifications</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="showMain()">Retour</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Section -->
+  <div id="settings-section" class="section">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="auth-container">
+            <div class="text-center mb-4">
+              <h2 class="fw-bold">⚙️ Paramètres</h2>
+              <p class="text-muted">Configurez votre expérience Wisdom+</p>
+            </div>
+            
+            <div class="settings-panel">
+              <h5><i class="bi bi-sliders me-2"></i>Paramètres généraux</h5>
+              <hr>
+              
+              <div class="mb-3">
+                <label class="form-label">Taille des messages</label>
+                <select class="form-select" id="message-size">
+                  <option value="normal">Normale</option>
+                  <option value="large">Grande</option>
+                  <option value="small">Petite</option>
+                </select>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Durée de conservation des conversations</label>
+                <select class="form-select" id="conversation-retention">
+                  <option value="30">30 jours</option>
+                  <option value="90">90 jours</option>
+                  <option value="365">1 an</option>
+                  <option value="0">Illimité</option>
+                </select>
+              </div>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="notifications-toggle" checked>
+                <label class="form-check-label" for="notifications-toggle">
+                  Notifications système
+                </label>
+              </div>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="auto-save-toggle" checked>
+                <label class="form-check-label" for="auto-save-toggle">
+                  Sauvegarde automatique des conversations
+                </label>
+              </div>
+            </div>
+            
+            <div class="settings-panel mt-3">
+              <h5><i class="bi bi-shield-lock me-2"></i>Sécurité</h5>
+              <hr>
+              
+              <div class="mb-3">
+                <label class="form-label">Mot de passe</label>
+                <button class="btn btn-outline-primary w-100">Changer le mot de passe</button>
+              </div>
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="two-factor-toggle">
+                <label class="form-check-label" for="two-factor-toggle">
+                  Authentification à deux facteurs
+                </label>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Sessions actives</label>
+                <div class="list-group">
+                  <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>Ce navigateur</strong>
+                      <br><small class="text-muted">Actif maintenant</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger">Déconnecter</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="d-grid gap-2 mt-4">
+              <button class="btn btn-primary" onclick="saveSettings()">Sauvegarder les paramètres</button>
+              <button class="btn btn-outline-secondary" onclick="showMain()">Retour</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-panel" class="section">
+    <div class="container py-5">
+      <div class="auth-container">
+        <div class="text-center mb-4">
+          <h2 class="fw-bold">🛡️ Panel Administrateur</h2>
+          <p class="text-muted">Gestion du système</p>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people me-2"></i>Utilisateurs</h5>
+                <p class="card-text">Gérer les comptes utilisateurs et les permissions.</p>
+                <button class="btn btn-outline-primary btn-sm">Voir les utilisateurs</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-gear me-2"></i>Paramètres</h5>
+                <p class="card-text">Configurer les paramètres système et les modèles.</p>
+                <button class="btn btn-outline-primary btn-sm">Paramètres</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-graph-up me-2"></i>Statistiques</h5>
+                <p class="card-text">Voir les statistiques d'utilisation et de performance.</p>
+                <button class="btn btn-outline-primary btn-sm">Voir les stats</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-shield-check me-2"></i>Sécurité</h5>
+                <p class="card-text">Gérer la sécurité et les logs du système.</p>
+                <button class="btn btn-outline-primary btn-sm">Sécurité</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="text-center mt-4">
+          <button class="btn btn-outline-secondary" onclick="showMain()">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configuration
+    const OLLAMA_API_URL = 'http://localhost:11434/api/generate';
+    const ADMIN_CODE = 'Wisdom!17@';
+    
+    // Modèles disponibles
+    const MODELS = [
+      'qwen3-coder:480b-cloud',
+      'kimi-k2-thinking:cloud',
+      'deepseek-v3.1:671bcloud',
+      'glm-4.6:cloud',
+      'minimax-m2:cloud',
+      'gpt-oss:120b-cloud',
+      'gpt-oss:20-cloud',
+      'qwen3-vl:225b-cloud',
+      'gemma3:1b'
+    ];
+    
+    // Éléments DOM
+    const chatMessages = document.getElementById('chat-messages');
+    const userInput = document.getElementById('user-input');
+    const sendButton = document.getElementById('send-button');
+    const modelSelector = document.getElementById('model-selector');
+    const fileInput = document.getElementById('file-input');
+    const fileUploadArea = document.getElementById('file-upload-area');
+    const filePreviews = document.getElementById('file-previews');
+    
+    // États de l'application
+    let currentUser = null;
+    let isAdmin = false;
+    let conversations = [];
+    let currentConversation = null;
+    let uploadedFiles = [];
+    let autoReadEnabled = false;
+    let memoryEnabled = true;
+    let recognition = null;
+    let synthesis = null;
+    let settings = {
+      messageSize: 'normal',
+      conversationRetention: '90',
+      notifications: true,
+      autoSave: true,
+      twoFactor: false
+    };
+    
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', function() {
+      // Vérifier si l'utilisateur est déjà connecté
+      if (localStorage.getItem('wisdomUser')) {
+        currentUser = JSON.parse(localStorage.getItem('wisdomUser'));
+        loadConversations();
+        loadSettings();
+        showMain();
+        updateUserInfo();
+      }
+      
+      // Initialiser la reconnaissance vocale
+      initSpeechRecognition();
+      
+      // Initialiser la synthèse vocale
+      initSpeechSynthesis();
+      
+      // Événements des formulaires
+      document.getElementById('login-form').addEventListener('submit', handleLogin);
+      document.getElementById('register-form').addEventListener('submit', handleRegister);
+      document.getElementById('admin-form').addEventListener('submit', handleAdminLogin);
+      document.getElementById('profile-form').addEventListener('submit', handleProfileUpdate);
+      
+      // Événements du chat
+      sendButton.addEventListener('click', sendMessage);
+      userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+      
+      // Glisser-déposer de fichiers
+      setupFileDrop();
+      
+      // Changement de modèle
+      modelSelector.addEventListener('change', function() {
+        document.getElementById('current-model').textContent = `Connecté • ${this.options[this.selectedIndex].text}`;
+        updateMemoryStatus();
+      });
+      
+      // Activation vocale
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === ' ') {
+          startVoiceRecognition();
+        }
+      });
+    });
+    
+    // Navigation entre sections
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(sectionId).classList.add('active');
+    }
+    
+    function showLogin() {
+      showSection('auth-section');
+    }
+    
+    function showRegister() {
+      showSection('register-section');
+    }
+    
+    function showAdminLogin() {
+      showSection('admin-section');
+    }
+    
+    function showMain() {
+      showSection('main-section');
+      userInput.focus();
+    }
+    
+    function showProfile() {
+      if (currentUser) {
+        document.getElementById('profile-name').value = currentUser.name;
+        document.getElementById('profile-email').value = currentUser.email;
+        document.getElementById('profile-bio').value = currentUser.bio || '';
+        document.getElementById('profile-theme').value = currentUser.theme || 'default';
+        document.getElementById('profile-language').value = currentUser.language || 'fr';
+        document.getElementById('profile-model').value = currentUser.defaultModel || 'qwen3-coder:480b-cloud';
+        document.getElementById('profile-voice').value = currentUser.defaultVoice || 'female1';
+        document.getElementById('auto-read-toggle').checked = currentUser.autoRead || false;
+        document.getElementById('memory-toggle').checked = currentUser.memoryEnabled !== false;
+      }
+      showSection('profile-section');
+    }
+    
+    function showSettings() {
+      document.getElementById('message-size').value = settings.messageSize;
+      document.getElementById('conversation-retention').value = settings.conversationRetention;
+      document.getElementById('notifications-toggle').checked = settings.notifications;
+      document.getElementById('auto-save-toggle').checked = settings.autoSave;
+      document.getElementById('two-factor-toggle').checked = settings.twoFactor;
+      showSection('settings-section');
+    }
+    
+    function showAdminPanel() {
+      showSection('admin-panel');
+    }
+    
+    // Gestion des utilisateurs
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      
+      // Simulation de login (dans une vraie app, ce serait une API)
+      const users = JSON.parse(localStorage.getItem('wisdomUsers') || '[]');
+      const user = users.find(u => u.email === email && u.password === password);
+      
+      if (user) {
+        currentUser = user;
+        localStorage.setItem('wisdomUser', JSON.stringify(user));
+        loadConversations();
+        loadSettings();
+        updateUserInfo();
+        showMain();
+        addSystemMessage('Bienvenue sur Wisdom+ !');
+      } else {
+        showNotification('Identifiants incorrects', 'error');
+      }
+    }
+    
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('register-name').value;
+      const email = document.getElementById('register-email').value;
+      const password = document.getElementById('register-password').value;
+      const confirm = document.getElementById('register-confirm').value;
+      
+      if (password !== confirm) {
+        showNotification('Les mots de passe ne correspondent pas', 'error');
+        return;
+      }
+      
+      // Vérifier si l'email existe déjà
+      const users = JSON.parse(localStorage.getItem('wisdomUsers') || '[]');
+      if (users.find(u => u.email === email)) {
+        showNotification('Cet email est déjà utilisé', 'error');
+        return;
+      }
+      
+      // Créer l'utilisateur
+      const newUser = {
+        id: Date.now(),
+        name: name,
+        email: email,
+        password: password,
+        bio: '',
+        theme: 'default',
+        language: 'fr',
+        defaultModel: 'qwen3-coder:480b-cloud',
+        defaultVoice: 'female1',
+        autoRead: false,
+        memoryEnabled: true,
+        isAdmin: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      users.push(newUser);
+      localStorage.setItem('wisdomUsers', JSON.stringify(users));
+      localStorage.setItem('wisdomUser', JSON.stringify(newUser));
+      
+      currentUser = newUser;
+      loadConversations();
+      loadSettings();
+      updateUserInfo();
+      showMain();
+      addSystemMessage('Bienvenue sur Wisdom+ ! Votre compte a été créé avec succès.');
+    }
+    
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('admin-code').value;
+      
+      if (code === ADMIN_CODE) {
+        isAdmin = true;
+        document.getElementById('admin-panel-sidebar').classList.remove('d-none');
+        showMain();
+        addSystemMessage('Accès administrateur activé');
+      } else {
+        showNotification('Code administrateur incorrect', 'error');
+      }
+    }
+    
+    function handleProfileUpdate(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      
+      currentUser.name = document.getElementById('profile-name').value;
+      currentUser.bio = document.getElementById('profile-bio').value;
+      currentUser.theme = document.getElementById('profile-theme').value;
+      currentUser.language = document.getElementById('profile-language').value;
+      currentUser.defaultModel = document.getElementById('profile-model').value;
+      currentUser.defaultVoice = document.getElementById('profile-voice').value;
+      currentUser.autoRead = document.getElementById('auto-read-toggle').checked;
+      currentUser.memoryEnabled = document.getElementById('memory-toggle').checked;
+      
+      // Mettre à jour dans le localStorage
+      const users = JSON.parse(localStorage.getItem('wisdomUsers') || '[]');
+      const userIndex = users.findIndex(u => u.id === currentUser.id);
+      if (userIndex !== -1) {
+        users[userIndex] = currentUser;
+        localStorage.setItem('wisdomUsers', JSON.stringify(users));
+      }
+      
+      localStorage.setItem('wisdomUser', JSON.stringify(currentUser));
+      updateUserInfo();
+      
+      showMain();
+      showNotification('Profil mis à jour avec succès');
+    }
+    
+    function saveSettings() {
+      settings.messageSize = document.getElementById('message-size').value;
+      settings.conversationRetention = document.getElementById('conversation-retention').value;
+      settings.notifications = document.getElementById('notifications-toggle').checked;
+      settings.autoSave = document.getElementById('auto-save-toggle').checked;
+      settings.twoFactor = document.getElementById('two-factor-toggle').checked;
+      
+      localStorage.setItem(`wisdomSettings_${currentUser.id}`, JSON.stringify(settings));
+      showNotification('Paramètres sauvegardés');
+      showMain();
+    }
+    
+    function loadSettings() {
+      const savedSettings = localStorage.getItem(`wisdomSettings_${currentUser.id}`);
+      if (savedSettings) {
+        settings = JSON.parse(savedSettings);
+      }
+    }
+    
+    function logout() {
+      if (confirm('Voulez-vous vraiment vous déconnecter ?')) {
+        saveCurrentConversation();
+        localStorage.removeItem('wisdomUser');
+        currentUser = null;
+        isAdmin = false;
+        document.getElementById('admin-panel-sidebar').classList.add('d-none');
+        conversations = [];
+        currentConversation = null;
+        uploadedFiles = [];
+        showLogin();
+      }
+    }
+    
+    function updateUserInfo() {
+      if (currentUser) {
+        document.getElementById('sidebar-user-name').textContent = currentUser.name;
+        document.getElementById('sidebar-user-email').textContent = currentUser.email;
+        document.getElementById('profile-name').value = currentUser.name;
+        document.getElementById('profile-email').value = currentUser.email;
+        
+        // Appliquer le thème
+        applyTheme(currentUser.theme || 'default');
+        
+        // Mettre à jour le modèle par défaut
+        if (currentUser.defaultModel) {
+          modelSelector.value = currentUser.defaultModel;
+          document.getElementById('current-model').textContent = `Connecté • ${modelSelector.options[modelSelector.selectedIndex].text}`;
+        }
+        
+        // Mettre à jour la lecture automatique
+        autoReadEnabled = currentUser.autoRead || false;
+        
+        // Mettre à jour la mémoire
+        memoryEnabled = currentUser.memoryEnabled !== false;
+        updateMemoryStatus();
+      }
+    }
+    
+    function updateMemoryStatus() {
+      const memoryStatus = document.getElementById('memory-status');
+      if (memoryEnabled) {
+        memoryStatus.innerHTML = 'Mémoire active';
+        memoryStatus.className = 'memory-indicator';
+      } else {
+        memoryStatus.innerHTML = 'Mémoire désactivée';
+        memoryStatus.className = 'memory-indicator bg-secondary';
+      }
+    }
+    
+    function applyTheme(theme) {
+      // Cette fonction serait étendue pour gérer différents thèmes
+      console.log('Thème appliqué:', theme);
+    }
+    
+    // Gestion des conversations
+    function loadConversations() {
+      const savedConversations = localStorage.getItem(`wisdomConversations_${currentUser.id}`);
+      conversations = savedConversations ? JSON.parse(savedConversations) : [];
+      
+      if (conversations.length === 0) {
+        newConversation();
+      } else {
+        currentConversation = conversations[0];
+        displayConversation(currentConversation);
+      }
+      
+      updateConversationsList();
+    }
+    
+    function saveConversations() {
+      if (currentUser && settings.autoSave) {
+        localStorage.setItem(`wisdomConversations_${currentUser.id}`, JSON.stringify(conversations));
+      }
+    }
+    
+    function newConversation() {
+      saveCurrentConversation();
+      
+      const newConv = {
+        id: Date.now(),
+        title: 'Nouvelle conversation',
+        messages: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        model: modelSelector.value
+      };
+      
+      conversations.unshift(newConv);
+      currentConversation = newConv;
+      displayConversation(currentConversation);
+      updateConversationsList();
+      saveConversations();
+    }
+    
+    function switchConversation(convId) {
+      saveCurrentConversation();
+      
+      const conv = conversations.find(c => c.id == convId);
+      if (conv) {
+        currentConversation = conv;
+        displayConversation(currentConversation);
+        updateConversationsList();
+        // Mettre à jour le modèle sélectionné
+        modelSelector.value = conv.model || modelSelector.value;
+        document.getElementById('current-model').textContent = `Connecté • ${modelSelector.options[modelSelector.selectedIndex].text}`;
+      }
+    }
+    
+    function updateConversationsList() {
+      const listElement = document.getElementById('conversations-list');
+      listElement.innerHTML = '';
+      
+      conversations.forEach(conv => {
+        const firstUserMessage = conv.messages.find(m => m.role === 'user');
+        const preview = firstUserMessage ? firstUserMessage.content.substring(0, 50) + '...' : 'Conversation vide';
+        const isActive = currentConversation && conv.id === currentConversation.id;
+        const modelName = conv.model ? MODELS.find(m => m === conv.model)?.split(':')[0] || 'Qwen3' : 'Qwen3';
+        
+        const convElement = document.createElement('div');
+        convElement.className = `conversation-item ${isActive ? 'active' : ''}`;
+        convElement.onclick = () => switchConversation(conv.id);
+        convElement.innerHTML = `
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="conversation-title">${conv.title || 'Conversation sans titre'}</div>
+            <span class="model-tag">${modelName}</span>
+          </div>
+          <div class="conversation-preview">${preview}</div>
+          <small class="text-muted">${new Date(conv.updatedAt).toLocaleDateString('fr-FR')}</small>
+        `;
+        
+        listElement.appendChild(convElement);
+      });
+    }
+    
+    function saveCurrentConversation() {
+      if (currentConversation) {
+        currentConversation.updatedAt = new Date().toISOString();
+        currentConversation.model = modelSelector.value;
+        
+        // Mettre à jour le titre si nécessaire
+        if (currentConversation.messages.length > 0 && !currentConversation.title) {
+          const firstMessage = currentConversation.messages.find(m => m.role === 'user');
+          if (firstMessage) {
+            currentConversation.title = firstMessage.content.substring(0, 30) + '...';
+          }
+        }
+        
+        saveConversations();
+      }
+    }
+    
+    function displayConversation(conversation) {
+      chatMessages.innerHTML = '';
+      
+      if (conversation.messages.length === 0) {
+        chatMessages.innerHTML = `
+          <div class="message wisdom-message">
+            <div class="d-flex align-items-center mb-2">
+              <i class="bi bi-stars me-2"></i>
+              <strong>Wisdom+</strong>
+            </div>
+            <p class="mb-0">Début de la conversation. Comment puis-je vous aider ?</p>
+          </div>
+        `;
+        return;
+      }
+      
+      conversation.messages.forEach(message => {
+        addMessageToDisplay(message.role, message.content, false);
+      });
+      
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function clearCurrentConversation() {
+      if (confirm('Voulez-vous vraiment effacer cette conversation ?')) {
+        if (currentConversation) {
+          currentConversation.messages = [];
+          displayConversation(currentConversation);
+          saveConversations();
+        }
+      }
+    }
+    
+    // Fonctions de chat
+    function addMessage(role, content) {
+      if (!currentConversation) return;
+      
+      const message = {
+        role: role,
+        content: content,
+        timestamp: new Date().toISOString()
+      };
+      
+      currentConversation.messages.push(message);
+      addMessageToDisplay(role, content, true);
+      saveCurrentConversation();
+    }
+    
+    function addMessageToDisplay(role, content, scrollToBottom = true) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${role}-message`;
+      
+      const roleIcon = role === 'user' ? 'bi-person' : role === 'wisdom' ? 'bi-stars' : 'bi-robot';
+      const roleName = role === 'user' ? 'Vous' : role === 'wisdom' ? 'Wisdom+' : 'Assistant';
+      
+      // Traiter le contenu pour afficher du code correctement
+      let formattedContent = content;
+      if (content.includes('```')) {
+        const codeBlocks = content.match(/```[\s\S]*?```/g);
+        if (codeBlocks) {
+          codeBlocks.forEach(block => {
+            const codeContent = block.replace(/```/g, '');
+            const codeElement = `<div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copier</button><pre>${escapeHtml(codeContent)}</pre></div>`;
+            formattedContent = formattedContent.replace(block, codeElement);
+          });
+        }
+      }
+      
+      messageDiv.innerHTML = `
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi ${roleIcon} me-2"></i>
+          <strong>${roleName}</strong>
+        </div>
+        <p class="mb-0">${formattedContent}</p>
+        <div class="message-actions">
+          <button class="btn btn-sm btn-outline-light" onclick="copyMessage(this)" title="Copier">
+            <i class="bi bi-clipboard"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-light" onclick="speakMessage(this)" title="Lire à haute voix">
+            <i class="bi bi-volume-up"></i>
+          </button>
+        </div>
+      `;
+      
+      chatMessages.appendChild(messageDiv);
+      
+      if (scrollToBottom) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      
+      // Lire le message à haute voix si activé
+      if (role === 'wisdom' && autoReadEnabled) {
+        speakText(content);
+      }
+    }
+    
+    function addSystemMessage(content) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'message system-message';
+      messageDiv.style.background = '#fff3cd';
+      messageDiv.style.borderLeft = '4px solid #ffc107';
+      messageDiv.innerHTML = `
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-info-circle me-2"></i>
+          <strong>Système</strong>
+        </div>
+        <p class="mb-0">${content}</p>
+      `;
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function showTypingIndicator() {
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'typing-indicator';
+      typingDiv.id = 'typing-indicator';
+      typingDiv.innerHTML = `
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <span class="ms-2">Wisdom+ réfléchit...</span>
+      `;
+      chatMessages.appendChild(typingDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function hideTypingIndicator() {
+      const typingIndicator = document.getElementById('typing-indicator');
+      if (typingIndicator) {
+        typingIndicator.remove();
+      }
+    }
+    
+    function showSearchIndicator(query) {
+      const searchDiv = document.createElement('div');
+      searchDiv.className = 'search-indicator';
+      searchDiv.innerHTML = `
+        <i class="bi bi-search me-2"></i>
+        Recherche en cours : "${query}"
+      `;
+      chatMessages.appendChild(searchDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function showSearchResults(results) {
+      const resultsDiv = document.createElement('div');
+      resultsDiv.className = 'search-result';
+      resultsDiv.innerHTML = `
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-search me-2"></i>
+          <strong>Résultats de recherche</strong>
+        </div>
+        <div class="small">
+          ${results.map(result => `
+            <div class="mb-2">
+              <strong>${result.title}</strong><br>
+              <small class="text-muted">${result.snippet}</small>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      chatMessages.appendChild(resultsDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Fonction de recherche web (simulation)
+    async function searchWeb(query) {
+      showSearchIndicator(query);
+      
+      // Simulation d'une recherche web
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const mockResults = [
+        {
+          title: `Informations sur ${query}`,
+          snippet: `Voici les dernières informations concernant ${query}. Selon les sources récentes...`
+        },
+        {
+          title: `Actualités récentes`,
+          snippet: `Des développements récents montrent que ${query} est de plus en plus populaire...`
+        },
+        {
+          title: `Ressources utiles`,
+          snippet: `Pour en savoir plus sur ${query}, consultez ces ressources fiables et vérifiées...`
+        }
+      ];
+      
+      showSearchResults(mockResults);
+      return mockResults;
+    }
+    
+    // Fonction pour envoyer une requête à Ollama
+    async function sendToOllama(prompt, model) {
+      try {
+        showTypingIndicator();
+        
+        const response = await fetch(OLLAMA_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: model,
+            prompt: prompt,
+            stream: false
+          })
+        });
+        
+        hideTypingIndicator();
+        
+        if (!response.ok) {
+          throw new Error(`Erreur HTTP: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        return data.response;
+      } catch (error) {
+        hideTypingIndicator();
+        console.error('Erreur:', error);
+        return "Désolé, une erreur s'est produite. Vérifiez que Ollama est en cours d'exécution.";
+      }
+    }
+    
+    // Fonction pour construire le contexte avec mémoire
+    function buildContextWithMemory(userMessage) {
+      if (!memoryEnabled || !currentConversation) {
+        return userMessage;
+      }
+      
+      // Limiter l'historique à 10 derniers échanges pour éviter les prompts trop longs
+      const recentMessages = currentConversation.messages.slice(-10);
+      
+      let context = "Contexte de la conversation précédente:\n";
+      recentMessages.forEach(msg => {
+        const role = msg.role === 'user' ? 'Utilisateur' : 'Assistant';
+        context += `${role}: ${msg.content}\n`;
+      });
+      
+      context += `\nNouvelle question de l'utilisateur: ${userMessage}\n\nRépondez en tenant compte du contexte.`;
+      
+      return context;
+    }
+    
+    // Fonction pour analyser la requête et déterminer l'action
+    async function processQuery(message) {
+      const currentModel = modelSelector.value;
+      
+      // Vérifier si c'est une demande de recherche
+      const searchKeywords = ['recherche', 'cherche', 'cherchez', 'rechercher', 'search', 'find', 'trouve'];
+      const isSearchRequest = searchKeywords.some(keyword => 
+        message.toLowerCase().includes(keyword)
+      );
+      
+      if (isSearchRequest) {
+        // Extraire le terme de recherche
+        const searchTerms = message.replace(/^(recherche|cherche|cherchez|rechercher|search|find|trouve)\s*/i, '').trim();
+        
+        if (searchTerms) {
+          // Effectuer la recherche
+          const searchResults = await searchWeb(searchTerms);
+          
+          // Créer un prompt enrichi avec les résultats
+          const enrichedPrompt = `
+${buildContextWithMemory(message)}
+
+Résultats de recherche récents:
+${searchResults.map((result, index) => 
+  `${index + 1}. ${result.title}: ${result.snippet}`
+).join('\n')}
+
+En tant qu'assistant Wisdom+, donnez une réponse complète et utile basée sur ces informations.
+          `;
+          
+          return await sendToOllama(enrichedPrompt, currentModel);
+        }
+      }
+      
+      // Pour les requêtes normales, utiliser le contexte avec mémoire
+      const contextualPrompt = buildContextWithMemory(message);
+      return await sendToOllama(contextualPrompt, currentModel);
+    }
+    
+    // Fonction pour gérer l'envoi d'un message
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+      
+      // Ajouter le message utilisateur
+      addMessage('user', message);
+      userInput.value = '';
+      
+      // Traiter la requête
+      const response = await processQuery(message);
+      addMessage('wisdom', response);
+    }
+    
+    // Fonctions vocales
+    function initSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'fr-FR';
+        
+        recognition.onresult = function(event) {
+          const transcript = event.results[0][0].transcript;
+          userInput.value = transcript;
+          sendMessage();
+        };
+        
+        recognition.onerror = function(event) {
+          console.error('Erreur de reconnaissance vocale:', event.error);
+          showNotification('Erreur de reconnaissance vocale', 'error');
+        };
+      } else {
+        console.log('Reconnaissance vocale non supportée');
+      }
+    }
+    
+    function initSpeechSynthesis() {
+      if ('speechSynthesis' in window) {
+        synthesis = window.speechSynthesis;
+      } else {
+        console.log('Synthèse vocale non supportée');
+      }
+    }
+    
+    function startVoiceRecognition() {
+      if (recognition) {
+        recognition.start();
+        showNotification('Écoute en cours... Appuyez sur Échap pour annuler');
+      } else {
+        showNotification('Reconnaissance vocale non disponible', 'error');
+      }
+    }
+    
+    function speakText(text) {
+      if (synthesis && text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'fr-FR';
+        
+        // Sélectionner la voix selon le choix utilisateur
+        const voiceChoice = currentUser?.defaultVoice || 'female1';
+        const voices = synthesis.getVoices();
+        let selectedVoice = null;
+        
+        switch(voiceChoice) {
+          case 'female1':
+            selectedVoice = voices.find(v => v.name.includes('Female') || v.name.includes('féminine'));
+            break;
+          case 'male1':
+            selectedVoice = voices.find(v => v.name.includes('Male') || v.name.includes('masculine'));
+            break;
+          default:
+            selectedVoice = voices[0];
+        }
+        
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+        }
+        
+        synthesis.speak(utterance);
+      }
+    }
+    
+    // Fonctions utilitaires
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function copyCode(button) {
+      const codeBlock = button.nextElementSibling;
+      const codeText = codeBlock.textContent;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const originalText = button.textContent;
+        button.textContent = 'Copié!';
+        setTimeout(() => {
+          button.textContent = originalText;
+        }, 2000);
+      });
+    }
+    
+    function copyMessage(button) {
+      const messageDiv = button.closest('.message');
+      const messageText = messageDiv.querySelector('p').textContent;
+      navigator.clipboard.writeText(messageText).then(() => {
+        showNotification('Message copié dans le presse-papiers');
+      });
+    }
+    
+    function speakMessage(button) {
+      const messageDiv = button.closest('.message');
+      const messageText = messageDiv.querySelector('p').textContent;
+      speakText(messageText);
+    }
+    
+    function copyConversation() {
+      if (!currentConversation) return;
+      
+      let conversationText = '';
+      currentConversation.messages.forEach(msg => {
+        const role = msg.role === 'user' ? 'Vous' : 'Wisdom+';
+        conversationText += `${role}: ${msg.content}\n\n`;
+      });
+      
+      navigator.clipboard.writeText(conversationText).then(() => {
+        showNotification('Conversation copiée dans le presse-papiers');
+      });
+    }
+    
+    function pasteConversation() {
+      navigator.clipboard.readText().then(text => {
+        if (text.trim()) {
+          // Créer une nouvelle conversation avec le texte collé
+          newConversation();
+          addMessage('user', 'Conversation importée');
+          addMessage('wisdom', text);
+          showNotification('Conversation collée avec succès');
+        }
+      }).catch(err => {
+        showNotification('Impossible de coller le contenu', 'error');
+      });
+    }
+    
+    function exportConversation() {
+      if (!currentConversation) return;
+      
+      let conversationText = `Conversation: ${currentConversation.title || 'Sans titre'}\n`;
+      conversationText += `Date: ${new Date(currentConversation.createdAt).toLocaleString('fr-FR')}\n\n`;
+      
+      currentConversation.messages.forEach(msg => {
+        const role = msg.role === 'user' ? 'Vous' : 'Wisdom+';
+        conversationText += `${role} (${new Date(msg.timestamp).toLocaleString('fr-FR')}):\n${msg.content}\n\n`;
+      });
+      
+      const blob = new Blob([conversationText], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wisdom-conversation-${new Date().toISOString().split('T')[0]}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      showNotification('Conversation exportée avec succès');
+    }
+    
+    function toggleAutoRead() {
+      autoReadEnabled = !autoReadEnabled;
+      if (currentUser) {
+        currentUser.autoRead = autoReadEnabled;
+        localStorage.setItem('wisdomUser', JSON.stringify(currentUser));
+      }
+      showNotification(`Lecture automatique ${autoReadEnabled ? 'activée' : 'désactivée'}`);
+    }
+    
+    function setupFileDrop() {
+      fileUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileUploadArea.style.borderColor = '#8b5cf6';
+        fileUploadArea.style.backgroundColor = '#f1f5f9';
+      });
+      
+      fileUploadArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        fileUploadArea.style.borderColor = '#cbd5e1';
+        fileUploadArea.style.backgroundColor = '';
+      });
+      
+      fileUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileUploadArea.style.borderColor = '#cbd5e1';
+        fileUploadArea.style.backgroundColor = '';
+        
+        if (e.dataTransfer.files.length) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+    }
+    
+    function handleFileUpload(event) {
+      if (event.target.files.length) {
+        handleFiles(event.target.files);
+      }
+    }
+    
+    function handleFiles(files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        uploadedFiles.push(file);
+        
+        const previewDiv = document.createElement('div');
+        previewDiv.className = 'file-preview';
+        previewDiv.innerHTML = `
+          <div>
+            <i class="bi bi-file-earmark me-2"></i>
+            <strong>${file.name}</strong>
+            <br><small class="text-muted">${(file.size / 1024).toFixed(1)} KB</small>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="removeFile(this, ${uploadedFiles.length - 1})">
+            <i class="bi bi-x"></i>
+          </button>
+        `;
+        
+        filePreviews.appendChild(previewDiv);
+      }
+      
+      showNotification(`${files.length} fichier(s) ajouté(s)`);
+    }
+    
+    function removeFile(button, index) {
+      uploadedFiles.splice(index, 1);
+      button.closest('.file-preview').remove();
+    }
+    
+    function showNotification(message, type = 'success') {
+      if (!settings.notifications) return;
+      
+      const notification = document.createElement('div');
+      notification.className = `notification alert alert-${type === 'error' ? 'danger' : type === 'warning' ? 'warning' : 'success'} alert-dismissible fade show`;
+      notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        if (notification.parentElement) {
+          notification.remove();
+        }
+      }, 5000);
+    }
+    
+    // Exemples de commandes
+    console.log('Wisdom+ - Commandes disponibles:');
+    console.log('• "Recherche [mot-clé]" - Recherche web');
+    console.log('• "Explique-moi [sujet]" - Explication détaillée');
+    console.log('• "Code [fonctionnalité]" - Aide à la programmation');
+    console.log('• Ctrl+Space - Activation vocale');
+    console.log('• Utilisez les boutons copier/lire pour les messages');
+  </script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
